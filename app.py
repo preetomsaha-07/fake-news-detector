@@ -640,6 +640,14 @@ def main():
         )
         st.stop()
 
+    if not backend.watsonx.is_available():
+        st.error(
+            "IBM watsonx is not initialized. On Streamlit Cloud, add "
+            "IBM_API_KEY and IBM_PROJECT_ID under Manage app → Settings → Secrets, "
+            "then reboot the app. Locally, set them in your .env file."
+        )
+        st.stop()
+
     # ------------------------------------------------------------------
     # Sidebar controls
     # ------------------------------------------------------------------

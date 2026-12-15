@@ -14,6 +14,8 @@ import re
 from typing import Any, Dict, Optional
 
 from dotenv import load_dotenv
+import streamlit as st
+from streamlit.errors import StreamlitSecretNotFoundError
 from ibm_watsonx_ai import APIClient
 from ibm_watsonx_ai.wml_client_error import WMLClientError
 
@@ -35,6 +37,20 @@ WATSONX_ENDPOINTS = {
 
 # Pattern to detect if a URL is a watsonx.ai API endpoint
 WATSONX_URL_PATTERN = re.compile(r"ml\.cloud\.ibm\.com")
+
+
+def _get_config_value(name: str, default: Optional[str] = None) -> Optional[str]:
+    """Read configuration from environment variables or Streamlit secrets."""
+    value = os.environ.get(name)
+    if value:
+        return value
+
+    try:
+        value = st.secrets.get(name)
+    except StreamlitSecretNotFoundError:
+        value = None
+
+    return str(value) if value else default
 
 
 def _derive_watsonx_url(ibm_url: str, project_id: str) -> str:
@@ -67,10 +83,10 @@ class IBMCloudService:
     """Thin wrapper around the watsonx.ai APIClient for Granite inference."""
 
     def __init__(self):
-        self.api_key = os.environ.get("IBM_API_KEY")
-        self.project_id = os.environ.get("IBM_PROJECT_ID")
-        self.url = os.environ.get("IBM_URL")
-        self.model_id = os.environ.get("MODEL_ID", "granite-2.0-llm-128b")
+        self.api_key = _get_config_value("IBM_API_KEY")
+        self.project_id = _get_config_value("IBM_PROJECT_ID")
+        self.url = _get_config_value("IBM_URL")
+        self.model_id = _get_config_value("MODEL_ID", "granite-2.0-llm-128b")
         self.client: Optional[APIClient] = None
         self._initialized = False
 
