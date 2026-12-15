@@ -36,36 +36,95 @@ st.set_page_config(
 st.markdown("""
     <style>
     /* Import a clean Google font */
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wghttl@300;400;500;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+    :root {
+        --bg-1: #eef2f7;
+        --bg-2: #f8fafc;
+        --card-bg: rgba(255, 255, 255, 0.85);
+        --card-border: rgba(148, 163, 184, 0.28);
+        --text-secondary: #475569;
+        --accent: #2563eb;
+        --accent-2: #7c3aed;
+    }
 
     .stApp {
         font-family: 'Inter', sans-serif;
+        background: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 100%);
     }
 
-    /* Main header styling */
-    .main-header {
-        font-size: 2.2rem;
-        font-weight: 700;
-        color: #1e293b;
-        margin-bottom: 0.5rem;
-        letter-spacing: -0.5px;
-    }
-
-    .sub-header {
-        font-size: 1rem;
-        color: #64748b;
-        margin-bottom: 2rem;
-    }
-
-    /* Card-like container */
-    .card {
-        background: white;
-        border-radius: 12px;
-        padding: 1.5rem;
+    /* Hero header */
+    .hero {
+        background: linear-gradient(120deg, #0f172a 0%, #1e293b 45%, #312e81 100%);
+        color: #ffffff;
+        border-radius: 18px;
+        padding: 2rem 2.5rem;
         margin-bottom: 1.5rem;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-        border: 1px solid #e2e8f0;
+        box-shadow: 0 12px 40px rgba(15, 23, 42, 0.25);
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
     }
+    .hero-icon { font-size: 2.5rem; }
+    .hero h1 { margin: 0; font-size: 2rem; font-weight: 800; letter-spacing: -0.5px; }
+    .hero p { margin: 0.35rem 0 0; color: #cbd5e1; font-size: 1rem; }
+
+    .main-header { font-size: 2rem; font-weight: 700; color: #1e293b; margin-bottom: 0.5rem; letter-spacing: -0.5px; }
+    .sub-header { font-size: 1rem; color: var(--text-secondary); margin-bottom: 1.5rem; }
+
+    .result-real .main-header, .main-header.result-real { color: #16a34a; }
+    .result-fake .main-header, .main-header.result-fake { color: #dc2626; }
+    .result-misleading .main-header, .main-header.result-misleading { color: #d97706; }
+    .result-unverified .main-header, .main-header.result-unverified { color: #64748b; }
+
+    /* Score card internals */
+    .score-label { font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.25rem; }
+    .score-value { font-size: 2rem; font-weight: 700; margin: 0.25rem 0 0.5rem; }
+
+    /* Glass card */
+    .glass-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid var(--card-border);
+        border-radius: 16px;
+        padding: 1.5rem;
+        margin-bottom: 1.25rem;
+        box-shadow: 0 8px 32px rgba(15, 23, 42, 0.07);
+        transition: box-shadow 0.3s ease, transform 0.3s ease;
+    }
+    .glass-card:hover { box-shadow: 0 14px 44px rgba(15, 23, 42, 0.14); transform: translateY(-2px); }
+
+    /* Recommendation card */
+    .rec-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid var(--card-border);
+        border-radius: 14px;
+        padding: 1rem 1.25rem;
+        margin-top: 1rem;
+        box-shadow: 0 8px 32px rgba(15, 23, 42, 0.07);
+    }
+    .rec-card.rec-real { border-left: 4px solid #16a34a; }
+    .rec-card.rec-fake { border-left: 4px solid #dc2626; }
+    .rec-card.rec-misleading { border-left: 4px solid #d97706; }
+    .rec-card.rec-unverified { border-left: 4px solid #64748b; }
+
+    /* Badges */
+    .badge {
+        display: inline-block;
+        padding: 0.3rem 1rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #ffffff;
+        vertical-align: middle;
+    }
+    .badge-real { background: linear-gradient(135deg, #22c55e, #15803d); }
+    .badge-fake { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+    .badge-misleading { background: linear-gradient(135deg, #f59e0b, #b45309); }
+    .badge-unverified { background: linear-gradient(135deg, #64748b, #334155); }
 
     /* Score meter styling */
     .meter-container {
@@ -93,17 +152,22 @@ st.markdown("""
     }
 
     /* Color themes per score */
-    .low { background: #f87171; }    /* ~0-40 */
-    .medium { background: #f6ad55; }  /* ~41-70 */
-    .high { background: #84cc16; }    /* ~71-100 */
+    .low { background: #f87171; }
+    .medium { background: #f6ad55; }
+    .high { background: #84cc16; }
 
-    /* Tab icons */
-    .nav-icon { font-size: 1.2rem; }
-
-    /* Result card */
-    .result-positive { border-left: 4px solid #84cc16; }
-    .result-negative { border-left: 4px solid #f87171; }
-    .result-neutral { border-left: 4px solid #e2e8f0; }
+    /* Streamlit widget polish */
+    .stTextArea textarea, .stTextInput input { border-radius: 12px; border: 1px solid #cbd5e1; }
+    .stButton > button { border-radius: 12px; }
+    .stButton > button[kind="primary"], .stButton > button[data-broadcast="primary"] {
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        color: #ffffff;
+        border: none;
+        box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+    }
+    .stButton > button[kind="primary"]:hover { filter: brightness(1.08); }
+    .stExpander details > summary { font-weight: 600; }
+    .stAlert { border-radius: 14px; }
 
     /* Hide Streamlit menu/footer */
     #MainMenu {visibility: hidden;}
@@ -188,8 +252,15 @@ def render_meter(label: str, score: float, min_val: int = 0, max_val: int = 100,
 # Main app
 # ------------------------------------------------------------------
 def main():
-    st.title("📰 IBM Fake News Detector")
-    st.caption("AI-Powered News Authentication using IBM watsonx Granite + Watsonx Orchestrate")
+    st.markdown("""
+        <div class="hero">
+            <div class="hero-icon">📰</div>
+            <div>
+                <h1>IBM Fake News Detector</h1>
+                <p>AI-Powered News Authentication using IBM watsonx Granite + Watsonx Orchestrate</p>
+            </div>
+        </div>
+    """, unsafe_allow_html=True)
 
     # Initialize backend (singleton across reruns) — gracefully handle missing/invalid creds
     try:
@@ -312,48 +383,34 @@ def main():
             trust_color = "#e2e8f0"  # gray
             risk_color = "#cbd5e1"
 
-        # Header with label
-        label_color_map = {
-            "Real News": "#22c55e",
-            "Fake News": "#f87171",
-            "Misleading News": "#f6ad55",
-            "Unverified News": "#e2e8f0",
+        # Header with label and badge
+        badge_map = {
+            "Real News": ("badge-real", "Real News"),
+            "Fake News": ("badge-fake", "Fake News"),
+            "Misleading News": ("badge-misleading", "Misleading News"),
+            "Unverified News": ("badge-unverified", "Unverified News"),
         }
-        st.markdown(f'<p class="main-header" style="color:{label_color_map.get(label, "#1e293b")}">'
-                    f"{label}</p>", unsafe_allow_html=True)
+        badge_class, badge_text = badge_map.get(label, ("badge-unverified", label))
+        st.markdown(f'<p class="main-header">{label} <span class="badge {badge_class}">{badge_text}</span></p>', unsafe_allow_html=True)
 
         # ---- Key Scores Row ----
         c1, c2, c3, c4 = st.columns(4)
 
-        with c1:
-            st.markdown('<div class="card">', unsafe_allow_html=True)
-            st.markdown("**Trust Score**")
-            st.markdown(f'<div style="font-size:2rem; font-weight:700; color:{trust_color}">{scores.get("trust_score", 0):.0f}/100</div>',
-                        unsafe_allow_html=True)
-            render_meter("Trust", scores.get("trust_score", 0), colors={"low": "#f87171", "medium": "#f6ad55", "high": "#84cc16"})
-            st.markdown('</div>', unsafe_allow_html=True)
-
-        with c2:
-            st.markdown('<div class="card">', unsafe_allow_html=True)
-            st.markdown("**Risk Score**")
-            st.markdown(f'<div style="font-size:2rem; font-weight:700; color:{risk_color}">{scores.get("risk_score", 0):.0f}/100</div>',
-                        unsafe_allow_html=True)
-            render_meter("Risk", scores.get("risk_score", 0), colors={"low": "#84cc16", "medium": "#f6ad55", "high": "#f87171"})
-            st.markdown('</div>', unsafe_allow_html=True)
-
-        with c3:
-            st.markdown('<div class="card">', unsafe_allow_html=True)
-            st.markdown("**Confidence**")
-            st.markdown(f'<div style="font-size:1.2rem; color:#64748b">{scores.get("confidence_score", 0):.0f}/100</div>',
-                        unsafe_allow_html=True)
-            st.markdown('</div>', unsafe_allow_html=True)
-
-        with c4:
-            st.markdown('<div class="card">', unsafe_allow_html=True)
-            st.markdown("**Authenticity Score**")
-            st.markdown(f'<div style="font-size:2rem; font-weight:700; color:{trust_color}">{scores.get("authenticity_score", 0):.0f}/100</div>',
-                        unsafe_allow_html=True)
-            st.markdown('</div>', unsafe_allow_html=True)
+        score_cards = [
+            ("Trust Score", scores.get("trust_score", 0), trust_color),
+            ("Risk Score", scores.get("risk_score", 0), risk_color),
+            ("Confidence", scores.get("confidence_score", 0), "#475569"),
+            ("Authenticity Score", scores.get("authenticity_score", 0), trust_color),
+        ]
+        for (col, (label, value, color)) in zip((c1, c2, c3, c4), score_cards):
+            with col:
+                st.markdown('<div class="glass-card">', unsafe_allow_html=True)
+                st.markdown(f'<div class="score-label">{label}</div>', unsafe_allow_html=True)
+                st.markdown(f'<div class="score-value" style="color:{color}">{value:.0f}/100</div>', unsafe_allow_html=True)
+                if label in ("Trust Score", "Risk Score"):
+                    meter_colors = {"low": "#f87171", "medium": "#f6ad55", "high": "#84cc16"} if label == "Trust Score" else {"low": "#84cc16", "medium": "#f6ad55", "high": "#f87171"}
+                    render_meter(label, value, colors=meter_colors)
+                st.markdown('</div>', unsafe_allow_html=True)
 
         # ---- Category Detection ----
         if show_category:
@@ -400,14 +457,15 @@ def main():
 
         # ---- Recommendation Banner ----
         recommendation = classification.get("recommendation", "Share with caution")
-        rec_color = {
-            "Real News": "#22c55e",
-            "Fake News": "#f87171",
-            "Misleading News": "#f6ad55",
-            "Unverified News": "#e2e8f0",
+        rec_class_map = {
+            "Real News": "rec-real",
+            "Fake News": "rec-fake",
+            "Misleading News": "rec-misleading",
+            "Unverified News": "rec-unverified",
         }
+        rec_class = rec_class_map.get(label, "rec-unverified")
         st.markdown(f"""
-        <div class="card" style="border-left: 4px solid {rec_color.get(label, '#e2e8f0')}; margin-top: 1rem;">
+        <div class="rec-card {rec_class}">
             <strong>💡 Recommendation:</strong> {recommendation}
         </div>
         """, unsafe_allow_html=True)
