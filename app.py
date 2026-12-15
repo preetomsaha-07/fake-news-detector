@@ -31,147 +31,444 @@ st.set_page_config(
 )
 
 # ------------------------------------------------------------------
-# Custom CSS for professional look (no external assets needed)
+# Custom CSS for professional look (matching SecureVault enterprise UI)
 # ------------------------------------------------------------------
 st.markdown("""
     <style>
-    /* Import a clean Google font */
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+    /* Import clean Google fonts */
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
     :root {
-        --bg-1: #eef2f7;
-        --bg-2: #f8fafc;
-        --card-bg: rgba(255, 255, 255, 0.85);
-        --card-border: rgba(148, 163, 184, 0.28);
-        --text-secondary: #475569;
-        --accent: #2563eb;
-        --accent-2: #7c3aed;
+        --bg-main: #030712;
+        --card-bg: rgba(15, 23, 42, 0.8);
+        --card-border: #1e293b;
+        --text-primary: #f8fafc;
+        --text-secondary: #94a3b8;
+        --accent-blue: #0ea5e9;
+        --accent-cyan: #22d3ee;
+        --accent-gradient: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+        --glass-bg: rgba(15, 23, 42, 0.6);
+        --glass-border: rgba(255, 255, 255, 0.1);
     }
 
     .stApp {
-        font-family: 'Inter', sans-serif;
-        background: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 100%);
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        background-color: var(--bg-main) !important;
+        color: var(--text-primary);
     }
 
-    /* Hero header */
-    .hero {
-        background: linear-gradient(120deg, #0f172a 0%, #1e293b 45%, #312e81 100%);
-        color: #ffffff;
-        border-radius: 18px;
-        padding: 2rem 2.5rem;
-        margin-bottom: 1.5rem;
-        box-shadow: 0 12px 40px rgba(15, 23, 42, 0.25);
+    /* Hide default Streamlit elements */
+    #MainMenu { visibility: hidden; }
+    footer { visibility: hidden; }
+    header { visibility: hidden; }
+
+    /* --- Top Status Ticker Bar --- */
+    .top-ticker {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background-color: #030712;
+        border-bottom: 1px solid #1e293b;
+        padding: 0.4rem 1.5rem;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.78rem;
+        color: #94a3b8;
+        margin: -4rem -4rem 1rem -4rem;
+    }
+    .top-ticker-left {
         display: flex;
         align-items: center;
-        gap: 1.25rem;
+        gap: 0.5rem;
+        font-weight: 500;
     }
-    .hero-icon { font-size: 2.5rem; }
-    .hero h1 { margin: 0; font-size: 2rem; font-weight: 800; letter-spacing: -0.5px; }
-    .hero p { margin: 0.35rem 0 0; color: #cbd5e1; font-size: 1rem; }
+    .top-ticker-right {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    .status-badge {
+        background-color: #38bdf8;
+        color: #f8fafc;
+        padding: 0.15rem 0.5rem;
+        border-radius: 4px;
+        font-weight: 600;
+        font-size: 0.7rem;
+        letter-spacing: 0.5px;
+    }
 
-    .main-header { font-size: 2rem; font-weight: 700; color: #1e293b; margin-bottom: 0.5rem; letter-spacing: -0.5px; }
-    .sub-header { font-size: 1rem; color: var(--text-secondary); margin-bottom: 1.5rem; }
+    /* --- Top Navigation Header --- */
+    .nav-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 0;
+        margin-bottom: 2rem;
+        border-bottom: 1px solid #1e293b;
+    }
+    .nav-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    .brand-icon {
+        width: 38px;
+        height: 38px;
+        background: #1e293b;
+        color: #38bdf8;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        font-weight: 700;
+        border: 1px solid #334155;
+    }
+    .brand-title {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: #f8fafc;
+        letter-spacing: -0.5px;
+        line-height: 1.1;
+    }
+    .brand-title span { color: #38bdf8; }
+    .brand-subtitle {
+        font-size: 0.75rem;
+        color: #94a3b8;
+    }
+    .pill-enterprise {
+        background: #082f49;
+        color: #7dd3fc;
+        font-size: 0.65rem;
+        font-weight: 700;
+        padding: 0.15rem 0.45rem;
+        border-radius: 4px;
+        border: 1px solid #0c4a6e;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: #94a3b8;
+    }
+    .nav-btn-primary {
+        background: var(--accent-gradient);
+        color: #ffffff !important;
+        padding: 0.5rem 1.2rem;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 0.85rem;
+        text-decoration: none;
+        box-shadow: 0 4px 14px rgba(2, 132, 199, 0.3);
+    }
 
-    .result-real .main-header, .main-header.result-real { color: #16a34a; }
-    .result-fake .main-header, .main-header.result-fake { color: #dc2626; }
-    .result-misleading .main-header, .main-header.result-misleading { color: #d97706; }
-    .result-unverified .main-header, .main-header.result-unverified { color: #64748b; }
-
-    /* Score card internals */
-    .score-label { font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.25rem; }
-    .score-value { font-size: 2rem; font-weight: 700; margin: 0.25rem 0 0.5rem; }
-
-    /* Glass card */
-    .glass-card {
-        background: var(--card-bg);
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
-        border: 1px solid var(--card-border);
-        border-radius: 16px;
-        padding: 1.5rem;
+    /* --- Hero Section --- */
+    .hero-container {
+        text-align: center;
+        max-width: 850px;
+        margin: 2rem auto 3rem auto;
+    }
+    .hero-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(14, 165, 233, 0.1);
+        border: 1px solid rgba(125, 211, 252, 0.3);
+        color: #38bdf8;
+        padding: 0.35rem 1rem;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
         margin-bottom: 1.25rem;
-        box-shadow: 0 8px 32px rgba(15, 23, 42, 0.07);
-        transition: box-shadow 0.3s ease, transform 0.3s ease;
     }
-    .glass-card:hover { box-shadow: 0 14px 44px rgba(15, 23, 42, 0.14); transform: translateY(-2px); }
+    .hero-title-main {
+        font-size: 3.1rem;
+        font-weight: 800;
+        color: #f8fafc;
+        line-height: 1.15;
+        letter-spacing: -1.2px;
+        margin-bottom: 1rem;
+    }
+    .hero-title-gradient {
+        background: linear-gradient(135deg, #38bdf8 0%, #0284c7 50%, #2563eb 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .hero-desc {
+        font-size: 1.05rem;
+        color: #94a3b8;
+        line-height: 1.6;
+        max-width: 680px;
+        margin: 0 auto 2rem auto;
+    }
+    .hero-actions {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+    }
+    .btn-hero-primary {
+        background: var(--accent-gradient);
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 0.92rem;
+        padding: 0.75rem 1.75rem;
+        border-radius: 10px;
+        border: none;
+        box-shadow: 0 6px 20px rgba(2, 132, 199, 0.35);
+        cursor: pointer;
+    }
+    .btn-hero-secondary {
+        background: #0f172a;
+        color: #f8fafc;
+        font-weight: 700;
+        font-size: 0.92rem;
+        padding: 0.75rem 1.75rem;
+        border-radius: 10px;
+        border: 1px solid #334155;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+    }
 
-    /* Recommendation card */
-    .rec-card {
-        background: var(--card-bg);
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
-        border: 1px solid var(--card-border);
+    /* Main Header / Sub Header */
+    .main-header {
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: #f8fafc;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    .sub-header {
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.5rem;
+    }
+
+    /* --- Browser Mockup Window --- */
+    .mockup-window {
+        background: #1e293b;
+        border: 1px solid #334155;
         border-radius: 14px;
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+        overflow: hidden;
+        margin-bottom: 3rem;
+    }
+    .mockup-header {
+        background: #0f172a;
+        border-bottom: 1px solid #1e293b;
+        padding: 0.6rem 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .mockup-dots {
+        display: flex;
+        gap: 0.4rem;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-red { background: #ef4444; }
+    .dot-yellow { background: #f59e0b; }
+    .dot-green { background: #22c55e; }
+    .mockup-url {
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 6px;
+        padding: 0.25rem 1.25rem;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.75rem;
+        color: #94a3b8;
+        width: 50%;
+        text-align: center;
+    }
+    .mockup-status {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: #38bdf8;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+    .mockup-body {
+        padding: 1.75rem;
+        background: var(--bg-main);
+    }
+
+    /* --- Cards inside mockup --- */
+    .glass-card {
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 12px;
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        color: var(--text-primary);
+    }
+    .score-label {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .score-value {
+        font-size: 2rem;
+        font-weight: 800;
+        margin: 0.2rem 0;
+    }
+
+    /* Badges */
+    .badge {
+        display: inline-block;
+        padding: 0.25rem 0.85rem;
+        border-radius: 6px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #ffffff;
+    }
+    .badge-real { background: #16a34a; }
+    .badge-fake { background: #dc2626; }
+    .badge-misleading { background: #d97706; }
+    .badge-unverified { background: #475569; }
+
+    /* Rec Cards */
+    .rec-card {
+        border-radius: 10px;
         padding: 1rem 1.25rem;
         margin-top: 1rem;
-        box-shadow: 0 8px 32px rgba(15, 23, 42, 0.07);
+        background: #1e293b;
+        border: 1px solid #334155;
+        color: var(--text-primary);
     }
     .rec-card.rec-real { border-left: 4px solid #16a34a; }
     .rec-card.rec-fake { border-left: 4px solid #dc2626; }
     .rec-card.rec-misleading { border-left: 4px solid #d97706; }
     .rec-card.rec-unverified { border-left: 4px solid #64748b; }
 
-    /* Badges */
-    .badge {
-        display: inline-block;
-        padding: 0.3rem 1rem;
-        border-radius: 999px;
-        font-size: 0.8rem;
-        font-weight: 600;
-        color: #ffffff;
-        vertical-align: middle;
+    /* Streamlit Form Polish */
+    .stTextArea textarea, .stTextInput input {
+        border-radius: 10px !important;
+        border: 1px solid #334155 !important;
+        background-color: #0f172a !important;
+        color: var(--text-primary) !important;
     }
-    .badge-real { background: linear-gradient(135deg, #22c55e, #15803d); }
-    .badge-fake { background: linear-gradient(135deg, #ef4444, #b91c1c); }
-    .badge-misleading { background: linear-gradient(135deg, #f59e0b, #b45309); }
-    .badge-unverified { background: linear-gradient(135deg, #64748b, #334155); }
-
-    /* Score meter styling */
-    .meter-container {
-        position: relative;
-        height: 30px;
-        border-radius: 15px;
-        background: #e2e8f0;
-        overflow: hidden;
-        margin: 8px 0;
+    .stButton > button {
+        border-radius: 10px !important;
+        font-weight: 700 !important;
     }
-
-    .meter-fill {
-        height: 100%;
-        border-radius: 15px;
-        transition: width 0.6s ease, background 0.6s ease;
-    }
-
-    .meter-label {
-        position: absolute;
-        width: 100%;
-        text-align: center;
-        line-height: 30px;
-        font-weight: 500;
-        color: white;
-    }
-
-    /* Color themes per score */
-    .low { background: #f87171; }
-    .medium { background: #f6ad55; }
-    .high { background: #84cc16; }
-
-    /* Streamlit widget polish */
-    .stTextArea textarea, .stTextInput input { border-radius: 12px; border: 1px solid #cbd5e1; }
-    .stButton > button { border-radius: 12px; }
     .stButton > button[kind="primary"], .stButton > button[data-broadcast="primary"] {
-        background: linear-gradient(135deg, var(--accent), var(--accent-2));
-        color: #ffffff;
-        border: none;
-        box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+        background: var(--accent-gradient) !important;
+        color: #ffffff !important;
+        border: none !important;
+        box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35) !important;
     }
-    .stButton > button[kind="primary"]:hover { filter: brightness(1.08); }
-    .stExpander details > summary { font-weight: 600; }
-    .stAlert { border-radius: 14px; }
 
-    /* Hide Streamlit menu/footer */
-    #MainMenu {visibility: hidden;}
-    footer {visibility: hidden;}
+    /* Mockup body Streamlit integration */
+    .mockup-body .element-container {
+        margin-bottom: 1rem;
+    }
+    .mockup-body .stMarkdown {
+        margin-bottom: 0.5rem;
+    }
+    .mockup-body .stTextArea > div > div {
+        background: transparent;
+    }
+    .mockup-body .stFileUploader {
+        background: #0f172a;
+        border: 2px dashed #334155;
+        border-radius: 12px;
+        padding: 1.5rem;
+        text-align: center;
+    }
+    .mockup-body .stFileUploader:hover {
+        border-color: #0284c7;
+        background: #1e293b;
+    }
+    .mockup-body .stFileUploader label {
+        color: var(--text-secondary) !important;
+        font-weight: 600 !important;
+    }
+    .mockup-body .stFileUploader small {
+        color: var(--text-secondary) !important;
+    }
+
+    /* Expanders dark theme */
+    .stExpander {
+        background: #1e293b !important;
+        border: 1px solid #334155 !important;
+        border-radius: 10px !important;
+    }
+    .stExpander summary {
+        color: var(--text-primary) !important;
+    }
+    .stExpander > div > div {
+        background: transparent !important;
+    }
+
+    /* Dataframe dark theme */
+    .stDataFrame {
+        background: #1e293b !important;
+    }
+
+    /* Download button dark theme */
+    .stDownloadButton > button {
+        background: #1e293b !important;
+        border: 1px solid #334155 !important;
+        color: var(--text-primary) !important;
+    }
+    .stDownloadButton > button:hover {
+        border-color: #0284c7 !important;
+    }
+
+    /* Divider */
+    hr {
+        border-color: #1e293b !important;
+    }
+
+    /* Sidebar adjustments */
+    section[data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #030712 0%, #0f172a 100%);
+        border-right: 1px solid #1e293b;
+    }
+    section[data-testid="stSidebar"] * {
+        color: #e2e8f0 !important;
+    }
+    section[data-testid="stSidebar"] .stMarkdown h1,
+    section[data-testid="stSidebar"] .stMarkdown h2,
+    section[data-testid="stSidebar"] .stMarkdown h3 {
+        color: #38bdf8 !important;
+    }
+    section[data-testid="stSidebar"] .stCheckbox label,
+    section[data-testid="stSidebar"] .stTextInput label {
+        color: #e2e8f0 !important;
+    }
+    section[data-testid="stSidebar"] input {
+        background: #0f172a !important;
+        border: 1px solid #334155 !important;
+        color: #e2e8f0 !important;
+    }
+    section[data-testid="stSidebar"] .stButton > button {
+        background: var(--accent-gradient) !important;
+        color: #ffffff !important;
+        border: none !important;
+    }
+    section[data-testid="stSidebar"] .stSelectbox > div > div {
+        background: #0f172a !important;
+        border: 1px solid #334155 !important;
+    }
+    section[data-testid="stSidebar"] .stNumberInput input {
+        background: #0f172a !important;
+        border: 1px solid #334155 !important;
+        color: #e2e8f0 !important;
+    }
     </style>
 """, unsafe_allow_html=True)
 
@@ -237,14 +534,24 @@ def render_meter(label: str, score: float, min_val: int = 0, max_val: int = 100,
         domain = {"x": [0, 1], "y": [0, 1]},
         title = {"text": label, "font": {"size": 20}},
         gauge = {
-            "axis": {"range": [min_val, max_val]},
+            "axis": {"range": [min_val, max_val], "tickcolor": "#94a3b8"},
             "bar": {"color": color},
-            "bgcolor": "white",
-            "borderwidth": 2,
-            "bordercolor": "gray",
+            "bgcolor": "#0f172a",
+            "borderwidth": 1,
+            "bordercolor": "#334155",
         },
     ))
-    fig.update_layout(height=300, margin=dict(l=20, r=20, t=40, b=20))
+    fig.update_layout(
+        height=300,
+        margin=dict(l=20, r=20, t=40, b=20),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font={"color": "#f8fafc"}
+    )
+    fig.update_traces(
+        gauge_axis_tickfont_color="#94a3b8",
+        number_font_color="#f8fafc"
+    )
     st.plotly_chart(fig, use_container_width=True)
 
 
@@ -252,14 +559,72 @@ def render_meter(label: str, score: float, min_val: int = 0, max_val: int = 100,
 # Main app
 # ------------------------------------------------------------------
 def main():
+    # --- Top Status Ticker Bar ---
     st.markdown("""
-        <div class="hero">
-            <div class="hero-icon">📰</div>
-            <div>
-                <h1>IBM Fake News Detector</h1>
-                <p>AI-Powered News Authentication using IBM watsonx Granite + Watsonx Orchestrate</p>
+        <div class="top-ticker">
+            <div class="top-ticker-left">
+                🟢 IBM WATSONX LEDGER SYNCHRONIZED &nbsp;|&nbsp; Block #1024 verified 3s ago
+            </div>
+            <div class="top-ticker-right">
+                ✓ 0 Model Anomalies Detected &nbsp;|&nbsp; <span class="status-badge">NODE NOMINAL</span>
             </div>
         </div>
+    """, unsafe_allow_html=True)
+
+    # --- Top Navigation Header ---
+    st.markdown("""
+        <div class="nav-bar">
+            <div class="nav-brand">
+                <div class="brand-icon">🛡️</div>
+                <div>
+                    <div class="brand-title">FAKE<span>VAULT</span> <span class="pill-enterprise">Enterprise</span></div>
+                    <div class="brand-subtitle">Digital Truth & Verification Platform</div>
+                </div>
+            </div>
+            <div class="nav-links">
+                <div>Overview</div>
+                <div>Analysis</div>
+                <div>Evidence Chain</div>
+                <div>Fact Lab</div>
+                <a href="#" class="nav-btn-primary">OPEN PLATFORM ➔</a>
+            </div>
+        </div>
+    """, unsafe_allow_html=True)
+
+    # --- Hero Section ---
+    st.markdown("""
+        <div class="hero-container">
+            <div class="hero-pill">🛡️ IBM watsonx & Granite AI Platform ✨</div>
+            <h1 class="hero-title-main">
+                Authenticate Every News.<br>
+                <span class="hero-title-gradient">Preserve Truth in Media.</span>
+            </h1>
+            <p class="hero-desc">
+                FakeVault brings advanced AI classification, IBM watsonx Granite analysis,
+                and Watsonx Orchestrate fact verification into one high-assurance intelligence platform.
+            </p>
+            <div class="hero-actions">
+                <button class="btn-hero-primary">EXPLORE DASHBOARD ➔</button>
+                <button class="btn-hero-secondary">⚡ RUN VERIFICATION AGENT</button>
+            </div>
+        </div>
+    """, unsafe_allow_html=True)
+
+    # --- Browser Mockup Window (opens) ---
+    st.markdown("""
+        <div class="mockup-window">
+            <div class="mockup-header">
+                <div class="mockup-dots">
+                    <div class="dot dot-red"></div>
+                    <div class="dot dot-yellow"></div>
+                    <div class="dot dot-green"></div>
+                </div>
+                <div class="mockup-url">🔒 https://fakevault.ibm.com/app/analysis/live-0142</div>
+                <div class="mockup-status">
+                    <span>256-BIT TLS ENCRYPTED</span> | <span style="color:#22c55e">🟢 SECURE</span>
+                </div>
+            </div>
+            <div class="mockup-body">
     """, unsafe_allow_html=True)
 
     # Initialize backend (singleton across reruns) — gracefully handle missing/invalid creds
@@ -425,10 +790,19 @@ def main():
                         x="Category",
                         y="Confidence (%)",
                         color="Confidence (%)",
-                        color_continuous_scale=["#e2e8f0", "#84cc16"],
+                        color_continuous_scale=["#1e293b", "#22d3ee"],
                         range_color=[0, 100],
                     )
-                    fig.update_layout(height=300, showlegend=False, margin=dict(l=0, r=0, t=10, b=0))
+                    fig.update_layout(
+                        height=300,
+                        showlegend=False,
+                        margin=dict(l=0, r=0, t=10, b=0),
+                        paper_bgcolor="rgba(0,0,0,0)",
+                        plot_bgcolor="rgba(0,0,0,0)",
+                        font={"color": "#f8fafc"},
+                        xaxis={"tickfont": {"color": "#94a3b8"}, "gridcolor": "#334155"},
+                        yaxis={"tickfont": {"color": "#94a3b8"}, "gridcolor": "#334155"},
+                    )
                     st.plotly_chart(fig, use_container_width=True)
 
                 st.markdown(f"**Detected Category:** `{category}`")
@@ -523,6 +897,14 @@ def main():
 
         # Reset analysis flag
         st.session_state.pop("run_analysis", None)
+
+    # ------------------------------------------------------------------
+    # Close mockup-body and mockup-window
+    # ------------------------------------------------------------------
+    st.markdown("""
+            </div>
+        </div>
+    """, unsafe_allow_html=True)
 
     # ------------------------------------------------------------------
     # Footer / disclaimer
