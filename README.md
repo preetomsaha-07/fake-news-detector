@@ -92,16 +92,7 @@ Open the local URL Streamlit prints (usually `http://localhost:8501`).
 
 1. Push this repo to GitHub.
 2. Go to [share.streamlit.io](https://share.streamlit.io) and connect your GitHub repo.
-3. In **Manage app → Settings → Secrets**, add the IBM credentials in TOML format:
-
-   ```toml
-   IBM_API_KEY = "your-ibm-cloud-api-key"
-   IBM_PROJECT_ID = "your-watsonx-project-id"
-   IBM_URL = "https://eu-de.ml.cloud.ibm.com"
-   MODEL_ID = "granite-2.0-llm-128b"
-   ```
-
-   The app reads these values from Streamlit secrets as well as from local environment variables.
+3. Add your secrets (IBM_API_KEY, IBM_PROJECT_ID, IBM_URL, MODEL_ID) in **Settings → Secrets**.
 4. Deploy.
 
 ## 🧠 How It Works
