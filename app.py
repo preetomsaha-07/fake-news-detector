@@ -228,7 +228,7 @@ def main():
         st.markdown("""
         **Project**: Fake News Detector using IBM watsonx Granite and Watsonx Orchestrate
         **Tech Stack**: IBM watsonx.ai, Granite Foundation Model, Watsonx Orchestrate, Streamlit
-        **Authors**: IBM SkillsBuild AICTE Internship
+        **Authors**: Preetom Saha
         """)
 
     # ------------------------------------------------------------------
